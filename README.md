@@ -40,3 +40,56 @@ The **Builds** panel runs MSBuild/dotnet builds for one or more solutions across
 
 The build's own MSBuild target performs the AppData deploy -- the panel does not copy files itself.
 
+## Deploy to Another Machine
+
+`npm run deploy` builds the extension in place. Since Nimbalyst loads extensions
+from a specific folder, the trick is to **clone this repo directly into that folder** —
+no symlink or junction needed.
+
+### Prerequisites
+
+- Node.js 18+
+- Git
+- Nimbalyst installed with **Extension Dev Tools enabled** (Settings > Advanced)
+
+### First-time setup
+
+**Windows** (run in PowerShell):
+```powershell
+git clone https://github.com/acco-jpitts/build-my-nimbalyst-extension "$env:APPDATA\@nimbalyst\electron\extensions\build-my-nimbalyst-extension"
+cd "$env:APPDATA\@nimbalyst\electron\extensions\build-my-nimbalyst-extension"
+npm install
+npm run deploy
+```
+
+**macOS** (run in Terminal):
+```bash
+git clone https://github.com/acco-jpitts/build-my-nimbalyst-extension "$HOME/Library/Application Support/@nimbalyst/electron/extensions/build-my-nimbalyst-extension"
+cd "$HOME/Library/Application Support/@nimbalyst/electron/extensions/build-my-nimbalyst-extension"
+npm install
+npm run deploy
+```
+
+**Linux:**
+```bash
+git clone https://github.com/acco-jpitts/build-my-nimbalyst-extension "$HOME/.config/@nimbalyst/electron/extensions/build-my-nimbalyst-extension"
+cd "$HOME/.config/@nimbalyst/electron/extensions/build-my-nimbalyst-extension"
+npm install
+npm run deploy
+```
+
+Restart Nimbalyst after the first install. The **Builds** panel will appear in the sidebar.
+
+### Updating
+
+```
+git pull
+npm run deploy
+```
+
+Restart Nimbalyst to pick up the changes.
+
+### Configure after install
+
+See the [Configure](#configure) section above to set up your `.builds.json` config file.
+

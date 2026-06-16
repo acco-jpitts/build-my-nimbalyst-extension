@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "deploy": "vite build",
     "test": "vitest run"
   },
   "dependencies": {
