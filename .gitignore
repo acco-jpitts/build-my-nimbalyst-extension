@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+nimbalyst-local/
+.playwright-mcp/
+.claude/
+*.local
