@@ -18,6 +18,7 @@ import { buildRow } from '../status';
 import type {
   BuildsConfig, RepoConfig, BuildOptions, BuildState, GitStatus, RowViewModel, ExecFn, ParsedLog,
 } from '../types';
+import bundledConfig from '../builds.config';
 import { BuildPanelCard } from './BuildPanelCard';
 import { CommandPreviewCard } from './CommandPreviewCard';
 import { LogTabs } from './LogTabs';
@@ -33,7 +34,7 @@ export function BuildsPanel({ host }: { host: PanelHostLike }) {
 
   const [configPath, setConfigPath] = useState<string>(() => getStoredConfigPath(host.storage));
   const [pathInput, setPathInput] = useState<string>(configPath);
-  const [showConfig, setShowConfig] = useState<boolean>(!configPath);
+  const [showConfig, setShowConfig] = useState<boolean>(false);
   const [config, setConfig] = useState<BuildsConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
 
@@ -50,27 +51,32 @@ export function BuildsPanel({ host }: { host: PanelHostLike }) {
 
   const repo: RepoConfig | undefined = config?.repos.find((r) => r.id === repoId);
 
+  const applyConfig = useCallback((parsedConfig: BuildsConfig) => {
+    setConfig(parsedConfig);
+    setConfigError(null);
+    const first = parsedConfig.repos[0];
+    setRepoId(first.id);
+    const storedYear = getStoredYear(host.storage, first.id);
+    setYear(storedYear && first.years.includes(storedYear) ? storedYear : first.years[first.years.length - 1]);
+    setOpts({
+      isRepackable: parsedConfig.defaults.isRepackable,
+      generateDocumentationFile: parsedConfig.defaults.generateDocumentationFile,
+    });
+    setShowConfig(false);
+  }, [host.storage]);
+
   const loadConfig = useCallback(async (path: string) => {
-    if (!path) { setConfig(null); setConfigError('No config path set.'); return; }
+    // No override path — use the config bundled into the extension at build time.
+    if (!path) { applyConfig(bundledConfig); return; }
     try {
       const res = await exec(`type "${path}"`);
-      const parsedConfig = parseConfig(res.stdout);
-      setConfig(parsedConfig);
-      setConfigError(null);
-      const first = parsedConfig.repos[0];
-      setRepoId(first.id);
-      const storedYear = getStoredYear(host.storage, first.id);
-      setYear(storedYear && first.years.includes(storedYear) ? storedYear : first.years[first.years.length - 1]);
-      setOpts({
-        isRepackable: parsedConfig.defaults.isRepackable,
-        generateDocumentationFile: parsedConfig.defaults.generateDocumentationFile,
-      });
-      setShowConfig(false);
+      applyConfig(parseConfig(res.stdout));
     } catch (e) {
-      setConfig(null);
+      // Fall back to bundled config on file read failure.
+      applyConfig(bundledConfig);
       setConfigError((e as Error).message);
     }
-  }, [exec]);
+  }, [exec, applyConfig]);
 
   useEffect(() => { loadConfig(configPath); }, [loadConfig, configPath]);
 
