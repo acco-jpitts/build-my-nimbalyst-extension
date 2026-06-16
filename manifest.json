@@ -1,0 +1,21 @@
+{
+  "id": "com.developer.build-my-nimbalyst-extension",
+  "name": "Build My Nimbalyst Extension",
+  "version": "1.0.0",
+  "description": "Visual Studio / Revit add-in build status dashboard",
+  "main": "dist/index.js",
+  "styles": "dist/index.css",
+  "apiVersion": "1.0.0",
+  "permissions": { "filesystem": true },
+  "contributions": {
+    "panels": [
+      {
+        "id": "build-status",
+        "title": "Builds",
+        "icon": "build",
+        "placement": "fullscreen",
+        "aiSupported": false
+      }
+    ]
+  }
+}

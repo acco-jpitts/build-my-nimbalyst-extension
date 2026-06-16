@@ -1,0 +1,15 @@
+{
+  "repos": [
+    {
+      "id": "solution",
+      "label": "AccoRevit Addin Solution",
+      "workingDir": "C:\\Users\\icep9\\source\\repos\\AgenticOS\\AccoRevit.Addin.Solution",
+      "solution": "AccoRevit.Addin.Solution.sln",
+      "executable": "dotnet",
+      "git": true,
+      "baseArgs": ["/v:minimal", "/nologo"],
+      "years": [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027]
+    }
+  ],
+  "defaults": { "isRepackable": true, "generateDocumentationFile": false }
+}
